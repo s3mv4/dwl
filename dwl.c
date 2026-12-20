@@ -4083,10 +4083,10 @@ activatex11(struct wl_listener *listener, void *data)
 	}
 
 	c->isurgent = 1;
-	printstatus();
+	drawbars();
 
 	if (surface && surface->mapped)
-		client_set_border_color(c, urgentcolor);
+		client_set_border_color(c, (float[])COLOR(colors[SchemeUrg][ColBorder]));
 }
 
 void
