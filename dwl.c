@@ -995,20 +995,34 @@ checkidleinhibitor(struct wlr_surface *exclude)
 {
 	int inhibited = 0, unused_lx, unused_ly;
 	struct wlr_idle_inhibitor_v1 *inhibitor;
-	wl_list_for_each(inhibitor, &idle_inhibit_mgr->inhibitors, link) {
-		struct wlr_surface *surface = wlr_surface_get_root_surface(inhibitor->surface);
-		struct wlr_scene_tree *tree = surface->data;
-		/* Only one inhibitor is being destroyed: its surface may have others */
-		if (exclude == inhibitor->surface) {
-			exclude = NULL;
-			continue;
-		}
-		if (bypass_surface_visibility || (!tree
-				|| wlr_scene_node_coords(&tree->node, &unused_lx, &unused_ly))) {
-			inhibited = 1;
-			break;
+	Client *c;
+
+	if (fullscreen_inhibits_idle) {
+		wl_list_for_each(c, &clients, link) {
+			if (c->isfullscreen &&
+					wlr_scene_node_coords(&c->scene->node, &unused_lx, &unused_ly)) {
+				inhibited = 1;
+				break;
+			}
 		}
 	}
+
+	if (!inhibited) {
+		wl_list_for_each(inhibitor, &idle_inhibit_mgr->inhibitors, link) {
+			struct wlr_surface *surface = wlr_surface_get_root_surface(inhibitor->surface);
+			struct wlr_scene_tree *tree = surface->data;
+            /* Only one inhibitor is being destroyed: its surface may have others */
+            if (exclude == inhibitor->surface) {
+                exclude = NULL;
+                continue;
+            }
+            if (bypass_surface_visibility || (!tree
+                    || wlr_scene_node_coords(&tree->node, &unused_lx, &unused_ly))) {
+                inhibited = 1;
+                break;
+            }
+ 		}
+ 	}
 
 	wlr_idle_notifier_v1_set_inhibited(idle_notifier, inhibited);
 }

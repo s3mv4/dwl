@@ -1,0 +1,64 @@
+From ffe2bf646b4841c4cf0a2eb96e3f2a06537cb677 Mon Sep 17 00:00:00 2001
+From: Gioele de Vitti <gioele@devitti.bz>
+Date: Mon, 23 Nov 2026 13:06:51 +0100
+Subject: [PATCH] Add option to inhibit idle with fullscreen window
+
+---
+ config.def.h |  1 +
+ dwl.c        | 28 +++++++++++++++++++++-------
+ 2 files changed, 22 insertions(+), 7 deletions(-)
+
+diff --git a/config.def.h b/config.def.h
+index 13c5322..afa2962 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -5,6 +5,7 @@
+                         (hex & 0xFF) / 255.0f }
+ /* appearance */
+ static const int sloppyfocus               = 1;  /* focus follows mouse */
++static const int fullscreen_inhibits_idle  = 0;  /* 1 means fullscreen windows disable idle tracking */
+ static const int bypass_surface_visibility = 0;  /* 1 means idle inhibitors will disable idle tracking even if it's surface isn't visible  */
+ static const unsigned int borderpx         = 1;  /* border pixel of windows */
+ static const unsigned int snap             = 32; /* snap pixel */
+diff --git a/dwl.c b/dwl.c
+index 4cfd0fd..2d55b6e 100644
+--- a/dwl.c
++++ b/dwl.c
+@@ -773,13 +773,27 @@ checkidleinhibitor(struct wlr_surface *exclude)
+ {
+ 	int inhibited = 0, unused_lx, unused_ly;
+ 	struct wlr_idle_inhibitor_v1 *inhibitor;
+-	wl_list_for_each(inhibitor, &idle_inhibit_mgr->inhibitors, link) {
+-		struct wlr_surface *surface = wlr_surface_get_root_surface(inhibitor->surface);
+-		struct wlr_scene_tree *tree = surface->data;
+-		if (exclude != surface && (bypass_surface_visibility || (!tree
+-				|| wlr_scene_node_coords(&tree->node, &unused_lx, &unused_ly)))) {
+-			inhibited = 1;
+-			break;
++	Client *c;
++
++	if (fullscreen_inhibits_idle) {
++		wl_list_for_each(c, &clients, link) {
++			if (c->isfullscreen &&
++					wlr_scene_node_coords(&c->scene->node, &unused_lx, &unused_ly)) {
++				inhibited = 1;
++				break;
++			}
++		}
++	}
++
++	if (!inhibited) {
++		wl_list_for_each(inhibitor, &idle_inhibit_mgr->inhibitors, link) {
++			struct wlr_surface *surface = wlr_surface_get_root_surface(inhibitor->surface);
++			struct wlr_scene_tree *tree = surface->data;
++			if (exclude != surface && (bypass_surface_visibility || (!tree
++					|| wlr_scene_node_coords(&tree->node, &unused_lx, &unused_ly)))) {
++				inhibited = 1;
++				break;
++			}
+ 		}
+ 	}
+ 
+-- 
+2.56.1
+
