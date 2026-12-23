@@ -63,9 +63,9 @@ static const struct xkb_rule_names xkb_rules = {
 	/* example:
 	.options = "ctrl:nocaps",
 	*/
-    .layout = "us",
-    .variant = "dvp",
-	.options = NULL,
+    .layout = "us,us",
+    .variant = "dvp,basic",
+	.options = "grp:alt_space_toggle",
 };
 
 static const int repeat_rate = 30;
