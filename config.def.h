@@ -175,6 +175,7 @@ static const Key keys[] = {
 	{ MODKEY,                           XKB_KEY_s,             spawn,            SHCMD("screenshot select-clipboard") },
 	{ MODKEY|WLR_MODIFIER_SHIFT,        XKB_KEY_s,             spawn,            SHCMD("screenshot select-clipboard-save") },
 	{ MODKEY,                           XKB_KEY_w,             spawn,            SHCMD("wayscriber --daemon-toggle") },
+	{ MODKEY,                           XKB_KEY_x,             spawn,            SHCMD("swaylock -i ~/.wp.png --scaling fill -c 2e3440") },
 
 	/* Ctrl-Alt-Backspace and Ctrl-Alt-Fx used to be handled by X server */
 	{ WLR_MODIFIER_CTRL|WLR_MODIFIER_ALT,XKB_KEY_BackSpace, quit, {0} },
