@@ -174,6 +174,7 @@ static const Key keys[] = {
 	{ 0, XKB_KEY_XF86MonBrightnessUp,                          spawn,            SHCMD("brightnessctl set 5%+; kill -36 $(pidof dwmblocks)") },
 	{ MODKEY,                           XKB_KEY_s,             spawn,            SHCMD("screenshot select-clipboard") },
 	{ MODKEY|WLR_MODIFIER_SHIFT,        XKB_KEY_s,             spawn,            SHCMD("screenshot select-clipboard-save") },
+	{ MODKEY,                           XKB_KEY_w,             spawn,            SHCMD("wayscriber --daemon-toggle") },
 
 	/* Ctrl-Alt-Backspace and Ctrl-Alt-Fx used to be handled by X server */
 	{ WLR_MODIFIER_CTRL|WLR_MODIFIER_ALT,XKB_KEY_BackSpace, quit, {0} },
